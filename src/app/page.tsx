@@ -6,6 +6,7 @@ import { ArrowRight, ArrowUpRight, Calendar, Compass, Layers } from 'lucide-reac
 import { CommunityNetwork } from '@/components/home/community-network';
 import { ManifestoReveal } from '@/components/home/manifesto-reveal';
 import { NewsletterForm } from '@/components/forms/newsletter-form';
+import { TaxiingJetSteps } from '@/components/ui/taxiing-jet-steps';
 
 const MARQUEE_ITEMS = [
   'ARTIFICIAL INTELLIGENCE',
@@ -365,6 +366,8 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+
+      <TaxiingJetSteps />
 
       {/* SECTION 05 — EVENTS */}
       <section id="events" className="border-b border-[#292d22] bg-black py-20 lg:py-28">
