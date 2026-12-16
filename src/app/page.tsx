@@ -3,7 +3,7 @@ import { PlanetSection } from '@/components/home/planet-section';
 import Link from 'next/link';
 import { ArrowRight, ArrowUpRight, Calendar, Compass, Layers } from 'lucide-react';
 
-import { CommunityNetwork } from '@/components/home/community-network';
+import { ScrollFlyIn } from '@/components/ui/hero-section-3';
 import { ManifestoReveal } from '@/components/home/manifesto-reveal';
 import { NewsletterForm } from '@/components/forms/newsletter-form';
 import { TaxiingJetSteps } from '@/components/ui/taxiing-jet-steps';
@@ -448,38 +448,59 @@ export default function HomePage() {
       </section>
 
       {/* SECTION 06 — COMMUNITY ECOSYSTEM */}
-      <section id="community" className="border-b border-[#292d22] bg-[#111507]/60 py-20 lg:py-28">
-        <div className="mx-auto max-w-[1440px] px-[5%]">
-          <div className="mb-12 grid gap-6 lg:grid-cols-12 lg:items-end">
-            <div className="lg:col-span-7">
-              <div className="eyebrow">
-                <span className="dot" />
-                COMMUNITY ECOSYSTEM
-              </div>
-              <h2 className="font-display mt-4 text-[clamp(34px,4vw,54px)] font-medium leading-[1.08] tracking-[-0.035em] text-[#f4f4ef]">
-                Different minds.
-                <br />
-                Shared curiosity.
-              </h2>
+      <section id="community" className="border-b border-[#292d22] bg-[#080a05]">
+        <ScrollFlyIn
+          imageUrl="https://cdn.21st.dev/assets/mirror/f8/f807350ced7c5e2b79dd250c7de73eebcd402442c40f562e3003c95752a75b5c.webp"
+          imageAlt="Top view of a jet flying across the HydBuilders community section"
+          className="h-[175vh]"
+        >
+          <div className="mx-auto max-w-4xl px-6 text-center">
+            <div className="eyebrow justify-center">
+              <span className="dot" />
+              COMMUNITY ECOSYSTEM
             </div>
-            <div className="lg:col-span-5">
-              <p className="text-[15px] leading-relaxed text-[#adb2a4]">
-                Find the people who challenge your thinking, share your ambitions
-                and help turn your ideas into reality. Innovation rarely happens
-                alone.
-              </p>
-              <Link
-                href="/community"
-                className="mt-4 inline-flex items-center gap-2 text-xs font-medium text-[#d8ff00] hover:text-[#f4f4ef]"
-              >
-                Find Your Community
-                <ArrowUpRight size={14} />
-              </Link>
-            </div>
-          </div>
+            <h2 className="font-display mt-4 text-[clamp(36px,5vw,64px)] font-medium leading-[1.06] tracking-[-0.035em] text-[#f4f4ef]">
+              Different minds.
+              <br />
+              Shared curiosity.
+            </h2>
+            <p className="mx-auto mt-5 max-w-xl text-[15px] leading-relaxed text-[#adb2a4]">
+              Find the people who challenge your thinking, share your ambitions
+              and help turn your ideas into reality. Innovation rarely happens
+              alone.
+            </p>
 
-          <CommunityNetwork />
-        </div>
+            <div className="mt-10 flex flex-wrap items-center justify-center gap-2.5">
+              {[
+                { label: 'Students', href: '/community#students' },
+                { label: 'Developers', href: '/community#developers' },
+                { label: 'Engineers', href: '/community#engineers' },
+                { label: 'Founders', href: '/community#founders' },
+                { label: 'Researchers', href: '/community#researchers' },
+                { label: 'Mentors', href: '/community#mentors' },
+                { label: 'Technology Companies', href: '/community#companies' },
+                { label: 'Universities', href: '/community#universities' },
+                { label: 'Open-Source Contributors', href: '/community#opensource' },
+              ].map((item) => (
+                <Link
+                  key={item.label}
+                  href={item.href}
+                  className="border border-[#292d22] bg-[#111507]/85 px-3.5 py-2 font-mono text-[11px] uppercase tracking-[0.06em] text-[#f4f4ef] transition-colors hover:border-[#d8ff00]/60 hover:text-[#d8ff00]"
+                >
+                  {item.label}
+                </Link>
+              ))}
+            </div>
+
+            <Link
+              href="/community"
+              className="mt-8 inline-flex items-center gap-2 text-xs font-medium text-[#d8ff00] hover:text-[#f4f4ef]"
+            >
+              Find Your Community
+              <ArrowUpRight size={14} />
+            </Link>
+          </div>
+        </ScrollFlyIn>
       </section>
 
       {/* SECTION 07 — PROJECTS AND INNOVATION */}
