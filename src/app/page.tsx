@@ -1,9 +1,10 @@
 import { HeroScene } from '../components/hero-scene';
 import { PlanetSection } from '@/components/home/planet-section';
 import Link from 'next/link';
-import { ArrowRight, ArrowUpRight, Calendar, Compass, Layers } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Calendar, Compass } from 'lucide-react';
 
 import { ScrollFlyIn } from '@/components/ui/hero-section-3';
+import { HowItWorksStack } from '@/components/home/how-it-works-stack';
 import { ManifestoReveal } from '@/components/home/manifesto-reveal';
 import { NewsletterForm } from '@/components/forms/newsletter-form';
 import { TaxiingJetSteps } from '@/components/ui/taxiing-jet-steps';
@@ -503,62 +504,8 @@ export default function HomePage() {
         </ScrollFlyIn>
       </section>
 
-      {/* SECTION 07 — PROJECTS AND INNOVATION */}
-      <section className="border-b border-[#292d22] bg-black py-20 lg:py-28">
-        <div className="mx-auto max-w-[1440px] px-[5%]">
-          <div className="grid gap-10 lg:grid-cols-12 lg:items-center">
-            <div className="lg:col-span-6">
-              <div className="eyebrow">
-                <span className="dot" />
-                PROJECTS &amp; INNOVATION
-              </div>
-              <h2 className="font-display mt-4 text-[clamp(34px,4vw,54px)] font-medium leading-[1.08] tracking-[-0.035em] text-[#f4f4ef]">
-                Ideas are only the beginning.
-              </h2>
-              <p className="mt-5 max-w-xl text-[15px] leading-[1.85] text-[#adb2a4]">
-                A space for unfinished experiments, ambitious prototypes,
-                open-source contributions and ideas that deserve to become
-                something more.
-              </p>
-              <div className="mt-8 flex flex-wrap gap-3">
-                <Link href="/projects/submit" className="btn-primary">
-                  Submit a Project
-                  <ArrowUpRight size={15} />
-                </Link>
-                <Link href="/projects" className="btn-secondary">
-                  Explore Project Showcase
-                </Link>
-              </div>
-            </div>
-
-            <div className="lg:col-span-6">
-              <div className="blueprint-grid border border-[#292d22] bg-[#080a05] p-8">
-                <div className="flex items-center justify-between border-b border-[#292d22] pb-4">
-                  <span className="font-mono-tech text-[10px] uppercase tracking-[0.14em] text-[#545f78]">
-                    SHOWCASE STATUS // OPEN FOR SUBMISSIONS
-                  </span>
-                  <Layers size={16} className="text-[#d8ff00]" />
-                </div>
-                <h3 className="font-display mt-6 text-xl font-medium text-[#f4f4ef]">
-                  The showcase is ready for Hyderabad&apos;s first wave of
-                  community builds.
-                </h3>
-                <p className="mt-2.5 text-sm leading-relaxed text-[#adb2a4]">
-                  We do not publish fabricated projects or placeholder case
-                  studies. Submit an experiment, open-source repository, or
-                  prototype to collaborate with other builders.
-                </p>
-                <div className="mt-6 grid grid-cols-2 gap-3 border-t border-[#292d22] pt-5 text-xs text-[#334155]">
-                  <div>• Problem &amp; architecture notes</div>
-                  <div>• Stack &amp; development status</div>
-                  <div>• Repository &amp; live demo links</div>
-                  <div>• Open collaboration requests</div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
+      {/* SECTION 07 — HOW IT WORKS (STEP STACK) */}
+      <HowItWorksStack />
 
       {/* SECTION 08 — HYDERABAD IDENTITY */}
       <section className="border-b border-[#292d22] bg-[#080a05] py-20 lg:py-28">
