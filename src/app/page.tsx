@@ -255,6 +255,9 @@ export default function HomePage() {
         </div>
       </div>
 
+      {/* HOW IT WORKS (STEP STACK) */}
+      <HowItWorksStack />
+
       {/* SECTION 03 — OUR PURPOSE */}
       <section id="purpose" className="border-b border-[#292d22] bg-black py-20 lg:py-28">
         <div className="mx-auto grid max-w-[1440px] gap-10 px-[5%] lg:grid-cols-12">
@@ -503,9 +506,6 @@ export default function HomePage() {
           </div>
         </ScrollFlyIn>
       </section>
-
-      {/* SECTION 07 — HOW IT WORKS (STEP STACK) */}
-      <HowItWorksStack />
 
       {/* SECTION 08 — HYDERABAD IDENTITY */}
       <section className="border-b border-[#292d22] bg-[#080a05] py-20 lg:py-28">
