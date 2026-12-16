@@ -9,7 +9,12 @@ export function Brand({ className = '' }: { className?: string }) {
       href="/"
       aria-label="HydBuilders home"
     >
-      <Image src={logo} alt="HydBuilders Tech Community" priority sizes="184px" />
+      <Image
+        src={logo}
+        alt="HydBuilders Tech Community"
+        priority
+        sizes="(max-width: 760px) 144px, 176px"
+      />
     </Link>
   );
 }

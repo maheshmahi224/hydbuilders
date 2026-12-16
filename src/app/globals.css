@@ -86,25 +86,24 @@ select:focus-visible {
   top: 16px;
 }
 
-/* Brand Logo (preserves exact proportions & removes excess whitespace) */
+/* Brand Logo */
 .brand-logo {
-  display: block;
+  display: inline-flex;
+  align-items: center;
   position: relative;
   overflow: hidden;
-  width: 144px;
-  height: 80px;
+  width: 176px;
+  height: 66px;
   flex: none;
   background: #000000;
   border-radius: 4px;
 }
 
 .brand-logo img {
-  position: absolute;
-  width: 184px;
-  max-width: none;
-  height: auto;
-  left: -20px;
-  top: -43px;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
 
 .site-header .brand-logo {
@@ -332,13 +331,8 @@ select:focus-visible {
 
 @media (max-width: 760px) {
   .brand-logo {
-    width: 118px;
-    height: 66px;
-  }
-  .brand-logo img {
-    width: 152px;
-    left: -17px;
-    top: -36px;
+    width: 144px;
+    height: 54px;
   }
 }
 
