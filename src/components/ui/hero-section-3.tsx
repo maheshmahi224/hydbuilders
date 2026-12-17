@@ -22,6 +22,8 @@ const ScrollFlyIn = React.forwardRef<HTMLDivElement, ScrollFlyInProps>(
       return () => window.removeEventListener("resize", update);
     }, []);
 
+    const isMobile = screenWidth < 768;
+
     const { scrollYProgress } = useScroll({
       target: targetRef,
       offset: ["start end", "end start"],
@@ -30,7 +32,9 @@ const ScrollFlyIn = React.forwardRef<HTMLDivElement, ScrollFlyInProps>(
     const x = useTransform(
       scrollYProgress,
       [0.1, 0.8],
-      [`-${2.2 * screenWidth}px`, `${1.8 * screenWidth}px`],
+      isMobile
+        ? [`-${1.2 * screenWidth}px`, `${1.2 * screenWidth}px`]
+        : [`-${2.2 * screenWidth}px`, `${1.8 * screenWidth}px`],
     );
 
     const opacity = useTransform(scrollYProgress, [0.1, 0.25, 0.7, 0.8], [0, 1, 1, 0]);
@@ -47,7 +51,7 @@ const ScrollFlyIn = React.forwardRef<HTMLDivElement, ScrollFlyInProps>(
             <img
               src={imageUrl}
               alt={imageAlt}
-              className="h-auto w-auto max-w-none"
+              className="h-auto w-[72vw] max-w-[300px] md:w-auto md:max-w-none"
               onError={(e) => {
                 e.currentTarget.src =
                   "https://cdn.21st.dev/assets/mirror/1f/1fc1cc87bf58406056e825358749e9cd26c0b98170fd8b786dccf0b71f8192c6.svg";

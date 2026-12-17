@@ -155,7 +155,10 @@ export function StepStack({
       W = pane.clientWidth;
       H = pane.clientHeight;
       const { aspect } = settings.current;
-      const w = W < 640 ? Math.min(W * 0.7, 320) : Math.min(W * 0.24, 340, (H * 0.52) / aspect);
+      const w =
+        W < 768
+          ? Math.min(W * 0.86, 380, (H * 0.56) / aspect)
+          : Math.min(W * 0.24, 340, (H * 0.52) / aspect);
       size = { w, h: w * aspect };
       els.forEach((el) => {
         el.style.width = `${w}px`;
@@ -171,6 +174,9 @@ export function StepStack({
       then = now;
       clock += dt;
       const { curl, bounce } = settings.current;
+      const isMobile = W < 768;
+      const effectiveCurl = isMobile ? Math.min(curl, 55) : curl;
+      const effectiveBounce = isMobile ? Math.min(bounce, 0.22) : bounce;
 
       const rect = sec.getBoundingClientRect();
       const target = reduced ? 0.86 : clamp(-rect.top / Math.max(1, rect.height - H));
@@ -188,7 +194,7 @@ export function StepStack({
       // Springs follow the scroll, so cards overshoot a touch and settle, and keep moving for a moment after you
       // stop. Substeps keep them steady on slow frames.
       const k = 110;
-      const c = 2 * Math.sqrt(k) * (1 - bounce * 0.55);
+      const c = 2 * Math.sqrt(k) * (1 - effectiveBounce * 0.55);
       const sub = Math.ceil(dt / 0.008);
       els.forEach((_, i) => {
         const goal = reduced ? 1 : clamp((P - FIRST - i * GAP) / RISE);
@@ -223,7 +229,7 @@ export function StepStack({
         const rest = up * (1 - Math.min(1, back)); // the top card floats; ones underneath stay put
 
         const sway = Math.sin(clock * 0.8 + i * 1.7);
-        const y = (1 - x) * (H / 2 + size.h * 0.95) - back * size.h * 0.075 + sway * 3 * rest;
+        const y = (1 - x) * (H / 2 + size.h * 0.95) - back * size.h * 0.075 + sway * (isMobile ? 1.5 : 3) * rest;
         const z = Math.sin(Math.PI * up) * 60;
         const rx = 12 * (1 - up) + lean.x * 8 * up;
         const rz = (i % 2 ? 1 : -1) * 7 * (1 - up) ** 1.5 + Math.sin(clock * 0.6 + i * 1.3) * 0.8 * rest;
@@ -231,7 +237,7 @@ export function StepStack({
         el.style.transform = `translate3d(0, ${y.toFixed(1)}px, ${z.toFixed(1)}px) rotateX(${rx.toFixed(2)}deg) rotateZ(${rz.toFixed(2)}deg) scale(${scale.toFixed(4)})`;
 
         // Curled back like a sheet coming out of a slot, unrolling flat as it lands.
-        const bend = reduced ? 0 : curl * (1 - up) ** 1.4;
+        const bend = reduced ? 0 : effectiveCurl * (1 - up) ** 1.4;
         el.style.setProperty("--c", (bend / (SEG - 1)).toFixed(3));
         // Flat, it's one face, so no seam shows along its edges.
         const flat = bend < 0.3;

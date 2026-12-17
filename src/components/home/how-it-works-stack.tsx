@@ -53,7 +53,8 @@ export function HowItWorksStack() {
         tintInk="#080a05"
         curl={110}
         bounce={0.5}
-        marqueeClassName="font-display text-[clamp(4.5rem,12vw,11rem)] leading-none font-light tracking-[-0.045em] text-[#f4f4ef]/85"
+        className="max-md:!h-[340svh]"
+        marqueeClassName="font-display text-[clamp(3.25rem,13vw,4.5rem)] md:text-[clamp(4.5rem,12vw,11rem)] leading-none font-light tracking-[-0.045em] text-[#f4f4ef]/85"
       >
         <div className="absolute inset-0 bg-[#080a05]" />
         <div className="absolute inset-x-[-20%] bottom-0 h-[70svh] bg-[radial-gradient(50%_60%_at_50%_100%,rgba(216,255,0,0.18),rgba(216,255,0,0.04)_50%,transparent_80%)]" />

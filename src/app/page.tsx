@@ -456,25 +456,25 @@ export default function HomePage() {
         <ScrollFlyIn
           imageUrl="https://cdn.21st.dev/assets/mirror/f8/f807350ced7c5e2b79dd250c7de73eebcd402442c40f562e3003c95752a75b5c.webp"
           imageAlt="Top view of a jet flying across the HydBuilders community section"
-          className="h-[175vh]"
+          className="h-[135vh] md:h-[175vh]"
         >
-          <div className="mx-auto max-w-4xl px-6 text-center">
+          <div className="mx-auto max-w-4xl px-4 text-center sm:px-6">
             <div className="eyebrow justify-center">
               <span className="dot" />
               COMMUNITY ECOSYSTEM
             </div>
-            <h2 className="font-display mt-4 text-[clamp(36px,5vw,64px)] font-medium leading-[1.06] tracking-[-0.035em] text-[#f4f4ef]">
+            <h2 className="font-display mt-4 text-[clamp(30px,8.5vw,44px)] font-medium leading-[1.06] tracking-[-0.035em] text-[#f4f4ef] md:text-[clamp(36px,5vw,64px)]">
               Different minds.
               <br />
               Shared curiosity.
             </h2>
-            <p className="mx-auto mt-5 max-w-xl text-[15px] leading-relaxed text-[#adb2a4]">
+            <p className="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-[#adb2a4] sm:mt-5 sm:text-[15px]">
               Find the people who challenge your thinking, share your ambitions
               and help turn your ideas into reality. Innovation rarely happens
               alone.
             </p>
 
-            <div className="mt-10 flex flex-wrap items-center justify-center gap-2.5">
+            <div className="mt-7 flex flex-wrap items-center justify-center gap-2 sm:mt-10 sm:gap-2.5">
               {[
                 { label: 'Students', href: '/community#students' },
                 { label: 'Developers', href: '/community#developers' },
@@ -489,7 +489,7 @@ export default function HomePage() {
                 <Link
                   key={item.label}
                   href={item.href}
-                  className="border border-[#292d22] bg-[#111507]/85 px-3.5 py-2 font-mono text-[11px] uppercase tracking-[0.06em] text-[#f4f4ef] transition-colors hover:border-[#d8ff00]/60 hover:text-[#d8ff00]"
+                  className="border border-[#292d22] bg-[#111507]/85 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.06em] text-[#f4f4ef] transition-colors hover:border-[#d8ff00]/60 hover:text-[#d8ff00] sm:px-3.5 sm:py-2 sm:text-[11px]"
                 >
                   {item.label}
                 </Link>

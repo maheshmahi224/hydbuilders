@@ -23,10 +23,10 @@ export function ManifestoReveal() {
         {STATEMENTS.map((line, idx) => (
           <motion.h2
             key={line}
-            initial={{ opacity: 0, y: 16 }}
+            initial={{ opacity: 0, y: 10 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.5 }}
-            transition={{ duration: 0.45, delay: idx * 0.05 }}
+            viewport={{ once: true, amount: 0.4 }}
+            transition={{ duration: 0.4, delay: idx * 0.04 }}
             className={`font-display text-[clamp(26px,3.8vw,52px)] font-medium leading-[1.12] tracking-[-0.035em] ${
               idx % 2 === 0 ? 'text-[#f4f4ef]' : 'text-[#a2a59b]'
             }`}

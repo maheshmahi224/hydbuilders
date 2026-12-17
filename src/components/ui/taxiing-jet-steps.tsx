@@ -878,7 +878,7 @@ const CSS = `
 
   /* Apron on a phone: the title above, the current step below. */
   .tjs .s-taxi {
-    height: 380svh;
+    height: 280svh;
   }
 
   .tjs .s-taxi-shade {
@@ -892,7 +892,7 @@ const CSS = `
   }
 
   .tjs .s-taxi-copy {
-    inset: calc(56px + 4svh) var(--g) 5svh;
+    inset: calc(48px + 3svh) 20px 5svh;
     width: auto;
     display: flex;
     flex-direction: column;
