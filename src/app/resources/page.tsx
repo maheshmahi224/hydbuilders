@@ -10,10 +10,10 @@ export const metadata: Metadata = {
 
 const RESOURCE_SECTIONS = [
   {
-    title: 'Problem Statements (AI, Web3 & More)',
+    title: 'Problem Statements (25+ Domains)',
     href: '/resources/problem-statements',
     description:
-      '5,999 static hackathon & build prompts across AI (15 tracks) and Web3/RPC (12 chains) with stacks, use cases, deliverables, and judging criteria.',
+      '15,999 static hackathon & build prompts across 25 domains, AI tracks, and Web3/RPC chains with GitHub repos, stacks, deliverables, and judging criteria.',
   },
   {
     title: 'Learning Pathways',

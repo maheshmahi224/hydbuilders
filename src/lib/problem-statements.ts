@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-export type ProblemDomain = 'AI' | 'Web3';
+export type ProblemDomain = 'Multi-Domain' | 'AI' | 'Web3';
 export type ProblemPack = 'Starter' | 'Intermediate' | 'Moderate-Hard' | string;
 
 export type ProblemStatement = {
@@ -17,6 +17,8 @@ export type ProblemStatement = {
   rpcFeatures?: string[];
   deliverable?: string;
   judgingCriteria?: string;
+  githubUrl?: string;
+  searchSimilarUrl?: string;
 };
 
 function parseCsvRows(raw: string): string[][] {
@@ -158,6 +160,68 @@ export function getAiProblemStatements(): ProblemStatement[] {
   return items;
 }
 
+export function getHydBuilders10kProblemStatements(): ProblemStatement[] {
+  const filePath = path.join(
+    process.cwd(),
+    'src',
+    'components',
+    'resources',
+    'files',
+    'hydbuilders-10000-problem-statements.md',
+  );
+  if (!fs.existsSync(filePath)) return [];
+
+  const raw = fs.readFileSync(filePath, 'utf-8');
+  const blocks = raw.split(/\r?\n(?=## \d+\.\s+\[)/);
+  const items: ProblemStatement[] = [];
+  const headerRe = /^## (\d+)\.\s*\[([^|\]]+)\s*\|\s*([^\]]+)\]\s*(.+)$/;
+
+  for (const block of blocks) {
+    const lines = block.trim().split(/\r?\n/);
+    if (lines.length === 0) continue;
+    const match = lines[0].match(headerRe);
+    if (!match) continue;
+
+    const id = Number(match[1]);
+    const track = match[2].trim();
+    const pack = match[3].trim();
+    const title = match[4].trim();
+
+    let githubUrl = '';
+    let searchSimilarUrl = '';
+    const descLines: string[] = [];
+
+    for (let i = 1; i < lines.length; i++) {
+      const line = lines[i].trim();
+      if (!line) continue;
+      if (line.startsWith('- GitHub:')) {
+        githubUrl = line.replace('- GitHub:', '').trim();
+      } else if (line.startsWith('- Search similar:')) {
+        searchSimilarUrl = line.replace('- Search similar:', '').trim();
+      } else {
+        descLines.push(line);
+      }
+    }
+
+    items.push({
+      id,
+      domain: 'Multi-Domain',
+      pack,
+      track,
+      title,
+      problemStatement: descLines.join(' '),
+      githubUrl: githubUrl || undefined,
+      searchSimilarUrl: searchSimilarUrl || undefined,
+    });
+  }
+
+  return items;
+}
+
 export function getAllProblemStatements(): ProblemStatement[] {
-  return [...getAiProblemStatements(), ...getWeb3ProblemStatements()];
+  return [
+    ...getHydBuilders10kProblemStatements(),
+    ...getAiProblemStatements(),
+    ...getWeb3ProblemStatements(),
+  ];
 }

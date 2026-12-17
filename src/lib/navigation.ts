@@ -219,7 +219,7 @@ export const TOP_NAV_SECTIONS: TopNavSection[] = [
         heading: 'Knowledge Centre',
         items: [
           { label: 'Resources Hub', href: '/resources', description: 'Structured guides, tools, and references.' },
-          { label: 'Problem Statements', href: '/resources/problem-statements', description: '5,999+ AI, Web3, Robotics & domain build prompts.', badge: '5,999' },
+          { label: 'Problem Statements', href: '/resources/problem-statements', description: '15,999+ AI, Web3, Robotics & 25-domain build prompts.', badge: '15.9K' },
           { label: 'Learning Paths', href: '/resources/learning-paths', description: '10 step-by-step engineering roadmaps.' },
           { label: 'Technical Glossary', href: '/resources/technical-glossary', description: '100+ accurate technical definitions.' },
           { label: 'Developer Tools', href: '/resources/developer-tools', description: 'Categorised software and hardware directory.' },

@@ -2,11 +2,13 @@
 
 import { useMemo, useState } from 'react';
 import {
+  ArrowUpRight,
   Award,
   Boxes,
   ChevronLeft,
   ChevronRight,
   Cpu,
+  GitBranch,
   Layers,
   PackageCheck,
   Search,
@@ -26,6 +28,7 @@ const PACK_STYLE: Record<string, string> = {
 };
 
 const DOMAIN_STYLE: Record<ProblemDomain, string> = {
+  'Multi-Domain': 'border-[#d8ff00]/35 bg-[#111507] text-[#d8ff00]',
   AI: 'border-emerald-400/40 bg-emerald-400/10 text-emerald-300',
   Web3: 'border-violet-400/40 bg-violet-400/10 text-violet-300',
 };
@@ -41,6 +44,10 @@ export function ProblemStatementsDirectory({
   const [query, setQuery] = useState('');
   const [page, setPage] = useState(1);
 
+  const multiCount = useMemo(
+    () => items.filter((i) => i.domain === 'Multi-Domain').length,
+    [items],
+  );
   const aiCount = useMemo(
     () => items.filter((i) => i.domain === 'AI').length,
     [items],
@@ -107,12 +114,16 @@ export function ProblemStatementsDirectory({
       {/* Domain Selector */}
       <div className="border border-[#292d22] bg-[#080a05] p-4 sm:p-6">
         <div className="font-mono-tech text-[10px] uppercase tracking-[0.14em] text-[#7a826f]">
-          Choose Domain
+          Choose Domain Collection
         </div>
         <div className="mt-3 flex flex-wrap gap-2.5">
           {[
             { id: 'All' as const, label: `All Domains (${items.length.toLocaleString()})` },
-            { id: 'AI' as const, label: `AI & Applied Tracks (${aiCount.toLocaleString()})` },
+            {
+              id: 'Multi-Domain' as const,
+              label: `25 Domains 10K (${multiCount.toLocaleString()})`,
+            },
+            { id: 'AI' as const, label: `AI & Applied (${aiCount.toLocaleString()})` },
             { id: 'Web3' as const, label: `Web3 & RPC (${web3Count.toLocaleString()})` },
           ].map((tab) => (
             <button
@@ -130,7 +141,7 @@ export function ProblemStatementsDirectory({
           ))}
         </div>
 
-        {/* Search + Track/Chain + Difficulty */}
+        {/* Search + Track/Chain */}
         <div className="mt-5 grid gap-4 border-t border-[#292d22] pt-5 lg:grid-cols-12">
           <div className="relative lg:col-span-6">
             <Search
@@ -144,7 +155,7 @@ export function ProblemStatementsDirectory({
                 setQuery(e.target.value);
                 setPage(1);
               }}
-              placeholder="Search #ID, title, AI track, Web3 chain, stack, or use case..."
+              placeholder="Search #ID, title, domain, chain, stack, or use case..."
               aria-label="Search problem statements"
               className="w-full border border-[#292d22] bg-black py-2.5 pr-9 pl-10 text-sm text-[#f4f4ef] placeholder:text-[#6e7663] focus:border-[#d8ff00] focus:outline-none"
             />
@@ -170,17 +181,13 @@ export function ProblemStatementsDirectory({
                 setTrack(e.target.value);
                 setPage(1);
               }}
-              aria-label="Filter by track or chain"
+              aria-label="Filter by domain, track, or chain"
               className="w-full border border-[#292d22] bg-black px-3 py-2.5 text-sm text-[#f4f4ef] focus:border-[#d8ff00] focus:outline-none"
             >
               {tracks.map((t) => (
                 <option key={t} value={t}>
                   {t === 'All'
-                    ? domain === 'AI'
-                      ? 'All AI Tracks (15)'
-                      : domain === 'Web3'
-                        ? 'All Chains (12)'
-                        : 'All Tracks & Chains (27)'
+                    ? `All Domains, Tracks & Chains (${tracks.length - 1})`
                     : t}
                 </option>
               ))}
@@ -253,7 +260,7 @@ export function ProblemStatementsDirectory({
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#292d22] pb-4">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="font-mono-tech border border-[#292d22] bg-black px-2.5 py-1 text-[11px] font-medium tracking-[0.12em] text-[#f4f4ef]">
-                      #{String(item.id).padStart(item.domain === 'AI' ? 4 : 3, '0')}
+                      #{String(item.id).padStart(item.domain === 'Web3' ? 3 : 4, '0')}
                     </span>
                     <span
                       className={`font-mono-tech border px-2.5 py-1 text-[10px] uppercase tracking-[0.12em] ${DOMAIN_STYLE[item.domain]}`}
@@ -271,10 +278,10 @@ export function ProblemStatementsDirectory({
                   </div>
 
                   <span className="font-mono-tech inline-flex items-center gap-1.5 border border-[#292d22] bg-[#111507] px-2.5 py-1 text-[10px] uppercase tracking-[0.12em] text-[#f4f4ef]">
-                    {item.domain === 'AI' ? (
-                      <Sparkles size={12} className="text-[#d8ff00]" />
-                    ) : (
+                    {item.domain === 'Web3' ? (
                       <Boxes size={12} className="text-[#d8ff00]" />
+                    ) : (
+                      <Sparkles size={12} className="text-[#d8ff00]" />
                     )}
                     {item.track}
                   </span>
@@ -378,6 +385,35 @@ export function ProblemStatementsDirectory({
                       </span>
                       <span className="text-[#adb2a4]">{item.judgingCriteria}</span>
                     </div>
+                  </div>
+                )}
+
+                {(item.githubUrl || item.searchSimilarUrl) && (
+                  <div className="flex flex-wrap gap-2 pt-1">
+                    {item.githubUrl && (
+                      <a
+                        href={item.githubUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 border border-[#292d22] bg-black px-3 py-1.5 font-mono text-[11px] text-[#d8ff00] transition-colors hover:border-[#d8ff00]"
+                      >
+                        <GitBranch size={12} />
+                        Reference Repo
+                        <ArrowUpRight size={12} />
+                      </a>
+                    )}
+                    {item.searchSimilarUrl && (
+                      <a
+                        href={item.searchSimilarUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 border border-[#292d22] bg-black px-3 py-1.5 font-mono text-[11px] text-[#f4f4ef] transition-colors hover:border-[#d8ff00] hover:text-[#d8ff00]"
+                      >
+                        <Search size={12} />
+                        Search Similar
+                        <ArrowUpRight size={12} />
+                      </a>
+                    )}
                   </div>
                 )}
               </div>
