@@ -18,6 +18,9 @@ const siteUrl = SITE_URL;
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
+  verification: {
+    google: 'i_oLUQGzbGr5vgDAFQGGLVzEADCPYjNuzLndSVbOOpo',
+  },
   alternates: {
     canonical: './',
   },
