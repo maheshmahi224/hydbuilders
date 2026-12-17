@@ -219,6 +219,7 @@ export const TOP_NAV_SECTIONS: TopNavSection[] = [
         heading: 'Knowledge Centre',
         items: [
           { label: 'Resources Hub', href: '/resources', description: 'Structured guides, tools, and references.' },
+          { label: 'Problem Statements', href: '/resources/problem-statements', description: '999 Web3 & RPC build prompts across 12 chains.', badge: '999' },
           { label: 'Learning Paths', href: '/resources/learning-paths', description: '10 step-by-step engineering roadmaps.' },
           { label: 'Technical Glossary', href: '/resources/technical-glossary', description: '100+ accurate technical definitions.' },
           { label: 'Developer Tools', href: '/resources/developer-tools', description: 'Categorised software and hardware directory.' },
@@ -265,6 +266,7 @@ export const FOOTER_COLUMNS = [
     heading: 'Resources',
     links: [
       { label: 'Journal', href: '/journal' },
+      { label: 'Problem Statements', href: '/resources/problem-statements' },
       { label: 'Learning Paths', href: '/resources/learning-paths' },
       { label: 'Technical Glossary', href: '/resources/technical-glossary' },
       { label: 'Opportunities', href: '/opportunities' },
