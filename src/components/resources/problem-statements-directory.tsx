@@ -10,10 +10,12 @@ import {
   Layers,
   PackageCheck,
   Search,
+  Sparkles,
   Users,
+  Workflow,
   X,
 } from 'lucide-react';
-import type { ProblemStatement } from '@/lib/problem-statements';
+import type { ProblemDomain, ProblemStatement } from '@/lib/problem-statements';
 
 const PAGE_SIZE = 24;
 
@@ -23,77 +25,114 @@ const PACK_STYLE: Record<string, string> = {
   'Moderate-Hard': 'border-amber-400/45 bg-amber-400/10 text-amber-300',
 };
 
+const DOMAIN_STYLE: Record<ProblemDomain, string> = {
+  AI: 'border-emerald-400/40 bg-emerald-400/10 text-emerald-300',
+  Web3: 'border-violet-400/40 bg-violet-400/10 text-violet-300',
+};
+
 export function ProblemStatementsDirectory({
   items,
 }: {
   items: ProblemStatement[];
 }) {
-  const [query, setQuery] = useState('');
+  const [domain, setDomain] = useState<'All' | ProblemDomain>('All');
+  const [track, setTrack] = useState<string>('All');
   const [pack, setPack] = useState<string>('All');
-  const [chain, setChain] = useState<string>('All');
-  const [targetUser, setTargetUser] = useState<string>('All');
+  const [query, setQuery] = useState('');
   const [page, setPage] = useState(1);
-  const [showAll, setShowAll] = useState(false);
 
-  const packs = useMemo(
-    () => ['All', ...Array.from(new Set(items.map((item) => item.pack)))],
+  const aiCount = useMemo(
+    () => items.filter((i) => i.domain === 'AI').length,
+    [items],
+  );
+  const web3Count = useMemo(
+    () => items.filter((i) => i.domain === 'Web3').length,
     [items],
   );
 
-  const chains = useMemo(
-    () => ['All', ...Array.from(new Set(items.map((item) => item.chain))).sort()],
-    [items],
-  );
+  const tracks = useMemo(() => {
+    const scoped = domain === 'All' ? items : items.filter((i) => i.domain === domain);
+    return ['All', ...Array.from(new Set(scoped.map((i) => i.track))).sort()];
+  }, [items, domain]);
 
-  const targetUsers = useMemo(
-    () => ['All', ...Array.from(new Set(items.map((item) => item.targetUsers))).sort()],
-    [items],
-  );
+  const packs = useMemo(() => ['All', 'Starter', 'Intermediate', 'Moderate-Hard'], []);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     return items.filter((item) => {
+      if (domain !== 'All' && item.domain !== domain) return false;
+      if (track !== 'All' && item.track !== track) return false;
       if (pack !== 'All' && item.pack !== pack) return false;
-      if (chain !== 'All' && item.chain !== chain) return false;
-      if (targetUser !== 'All' && item.targetUsers !== targetUser) return false;
       if (!q) return true;
       return (
         String(item.id).includes(q) ||
         item.title.toLowerCase().includes(q) ||
         item.problemStatement.toLowerCase().includes(q) ||
-        item.chain.toLowerCase().includes(q) ||
-        item.targetUsers.toLowerCase().includes(q) ||
-        item.rpcFeatures.some((f) => f.toLowerCase().includes(q))
+        item.track.toLowerCase().includes(q) ||
+        (item.targetUsers?.toLowerCase().includes(q) ?? false) ||
+        (item.useCase?.toLowerCase().includes(q) ?? false) ||
+        (item.stack?.some((s) => s.toLowerCase().includes(q)) ?? false) ||
+        (item.rpcFeatures?.some((f) => f.toLowerCase().includes(q)) ?? false)
       );
     });
-  }, [items, query, pack, chain, targetUser]);
+  }, [items, domain, track, pack, query]);
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const safePage = Math.min(page, totalPages);
 
   const visibleItems = useMemo(() => {
-    if (showAll) return filtered;
     const start = (safePage - 1) * PAGE_SIZE;
     return filtered.slice(start, start + PAGE_SIZE);
-  }, [filtered, safePage, showAll]);
+  }, [filtered, safePage]);
+
+  const handleDomainChange = (next: 'All' | ProblemDomain) => {
+    setDomain(next);
+    setTrack('All');
+    setPage(1);
+  };
 
   const resetFilters = () => {
-    setQuery('');
+    setDomain('All');
+    setTrack('All');
     setPack('All');
-    setChain('All');
-    setTargetUser('All');
+    setQuery('');
     setPage(1);
   };
 
   const hasActiveFilters =
-    query.trim() !== '' || pack !== 'All' || chain !== 'All' || targetUser !== 'All';
+    domain !== 'All' || track !== 'All' || pack !== 'All' || query.trim() !== '';
 
   return (
     <div className="space-y-8">
-      {/* Filter & Search Bar */}
+      {/* Domain Selector */}
       <div className="border border-[#292d22] bg-[#080a05] p-4 sm:p-6">
-        <div className="grid gap-4 lg:grid-cols-12">
-          <div className="relative lg:col-span-5">
+        <div className="font-mono-tech text-[10px] uppercase tracking-[0.14em] text-[#7a826f]">
+          Choose Domain
+        </div>
+        <div className="mt-3 flex flex-wrap gap-2.5">
+          {[
+            { id: 'All' as const, label: `All Domains (${items.length.toLocaleString()})` },
+            { id: 'AI' as const, label: `AI & Applied Tracks (${aiCount.toLocaleString()})` },
+            { id: 'Web3' as const, label: `Web3 & RPC (${web3Count.toLocaleString()})` },
+          ].map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => handleDomainChange(tab.id)}
+              className={`border px-4 py-2.5 font-mono text-xs uppercase tracking-[0.08em] transition-colors ${
+                domain === tab.id
+                  ? 'border-[#d8ff00] bg-[#d8ff00] font-semibold text-[#080a05]'
+                  : 'border-[#292d22] bg-black text-[#f4f4ef] hover:border-[#d8ff00]/60 hover:text-[#d8ff00]'
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
+
+        {/* Search + Track/Chain + Difficulty */}
+        <div className="mt-5 grid gap-4 border-t border-[#292d22] pt-5 lg:grid-cols-12">
+          <div className="relative lg:col-span-6">
             <Search
               size={16}
               className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-[#adb2a4]"
@@ -105,7 +144,7 @@ export function ProblemStatementsDirectory({
                 setQuery(e.target.value);
                 setPage(1);
               }}
-              placeholder="Search #ID, title, chain, RPC feature, or use case..."
+              placeholder="Search #ID, title, AI track, Web3 chain, stack, or use case..."
               aria-label="Search problem statements"
               className="w-full border border-[#292d22] bg-black py-2.5 pr-9 pl-10 text-sm text-[#f4f4ef] placeholder:text-[#6e7663] focus:border-[#d8ff00] focus:outline-none"
             />
@@ -124,43 +163,32 @@ export function ProblemStatementsDirectory({
             )}
           </div>
 
-          <div className="lg:col-span-3">
+          <div className="lg:col-span-6">
             <select
-              value={chain}
+              value={track}
               onChange={(e) => {
-                setChain(e.target.value);
+                setTrack(e.target.value);
                 setPage(1);
               }}
-              aria-label="Filter by chain"
+              aria-label="Filter by track or chain"
               className="w-full border border-[#292d22] bg-black px-3 py-2.5 text-sm text-[#f4f4ef] focus:border-[#d8ff00] focus:outline-none"
             >
-              {chains.map((c) => (
-                <option key={c} value={c}>
-                  {c === 'All' ? 'All Chains (12)' : c}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div className="lg:col-span-4">
-            <select
-              value={targetUser}
-              onChange={(e) => {
-                setTargetUser(e.target.value);
-                setPage(1);
-              }}
-              aria-label="Filter by target users"
-              className="w-full border border-[#292d22] bg-black px-3 py-2.5 text-sm text-[#f4f4ef] focus:border-[#d8ff00] focus:outline-none"
-            >
-              {targetUsers.map((u) => (
-                <option key={u} value={u}>
-                  {u === 'All' ? 'All Target Users' : u}
+              {tracks.map((t) => (
+                <option key={t} value={t}>
+                  {t === 'All'
+                    ? domain === 'AI'
+                      ? 'All AI Tracks (15)'
+                      : domain === 'Web3'
+                        ? 'All Chains (12)'
+                        : 'All Tracks & Chains (27)'
+                    : t}
                 </option>
               ))}
             </select>
           </div>
         </div>
 
+        {/* Difficulty Pills + Counts */}
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[#292d22] pt-4">
           <div className="flex flex-wrap items-center gap-2">
             {packs.map((p) => (
@@ -173,7 +201,7 @@ export function ProblemStatementsDirectory({
                 }}
                 className={`border px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.08em] transition-colors ${
                   pack === p
-                    ? 'border-[#d8ff00] bg-[#d8ff00] text-[#080a05] font-semibold'
+                    ? 'border-[#d8ff00] bg-[#d8ff00] font-semibold text-[#080a05]'
                     : 'border-[#292d22] bg-black text-[#adb2a4] hover:border-[#d8ff00]/60 hover:text-[#f4f4ef]'
                 }`}
               >
@@ -192,18 +220,10 @@ export function ProblemStatementsDirectory({
             )}
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
-            <span className="font-mono-tech text-[11px] uppercase tracking-[0.12em] text-[#adb2a4]">
-              Showing {visibleItems.length} of {filtered.length} matching ({items.length} total)
-            </span>
-            <button
-              type="button"
-              onClick={() => setShowAll((prev) => !prev)}
-              className="border border-[#292d22] bg-black px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.08em] text-[#d8ff00] transition-colors hover:border-[#d8ff00]"
-            >
-              {showAll ? 'Paginate (24/page)' : `Show All (${filtered.length})`}
-            </button>
-          </div>
+          <span className="font-mono-tech text-[11px] uppercase tracking-[0.12em] text-[#adb2a4]">
+            Showing {visibleItems.length} of {filtered.length.toLocaleString()} matching (
+            {items.length.toLocaleString()} total)
+          </span>
         </div>
       </div>
 
@@ -225,16 +245,20 @@ export function ProblemStatementsDirectory({
         <div className="grid gap-5 lg:grid-cols-2">
           {visibleItems.map((item) => (
             <article
-              key={item.id}
-              id={`problem-${item.id}`}
+              key={`${item.domain}-${item.id}`}
               className="flex flex-col justify-between border border-[#292d22] bg-[#080a05] p-6 transition-colors hover:border-[#d8ff00]/60 sm:p-7"
             >
               <div>
-                {/* Card Header Badges */}
+                {/* Header Badges */}
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#292d22] pb-4">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="font-mono-tech border border-[#292d22] bg-black px-2.5 py-1 text-[11px] font-medium tracking-[0.12em] text-[#f4f4ef]">
-                      #{String(item.id).padStart(3, '0')}
+                      #{String(item.id).padStart(item.domain === 'AI' ? 4 : 3, '0')}
+                    </span>
+                    <span
+                      className={`font-mono-tech border px-2.5 py-1 text-[10px] uppercase tracking-[0.12em] ${DOMAIN_STYLE[item.domain]}`}
+                    >
+                      {item.domain}
                     </span>
                     <span
                       className={`font-mono-tech border px-2.5 py-1 text-[10px] uppercase tracking-[0.12em] ${
@@ -247,8 +271,12 @@ export function ProblemStatementsDirectory({
                   </div>
 
                   <span className="font-mono-tech inline-flex items-center gap-1.5 border border-[#292d22] bg-[#111507] px-2.5 py-1 text-[10px] uppercase tracking-[0.12em] text-[#f4f4ef]">
-                    <Boxes size={12} className="text-[#d8ff00]" />
-                    {item.chain}
+                    {item.domain === 'AI' ? (
+                      <Sparkles size={12} className="text-[#d8ff00]" />
+                    ) : (
+                      <Boxes size={12} className="text-[#d8ff00]" />
+                    )}
+                    {item.track}
                   </span>
                 </div>
 
@@ -263,54 +291,95 @@ export function ProblemStatementsDirectory({
 
               {/* Full Metadata Breakdown */}
               <div className="mt-6 space-y-3 border-t border-[#292d22] pt-5 text-xs">
-                <div className="flex items-start gap-2.5">
-                  <Users size={14} className="mt-0.5 shrink-0 text-[#d8ff00]" />
-                  <div>
-                    <span className="font-mono-tech text-[10px] uppercase tracking-[0.12em] text-[#7a826f]">
-                      Target Users:{' '}
-                    </span>
-                    <span className="text-[#f4f4ef] capitalize">{item.targetUsers}</span>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-2.5">
-                  <Cpu size={14} className="mt-0.5 shrink-0 text-[#d8ff00]" />
-                  <div className="space-y-1.5">
-                    <div className="font-mono-tech text-[10px] uppercase tracking-[0.12em] text-[#7a826f]">
-                      RPC Features
-                    </div>
-                    <div className="flex flex-wrap gap-1.5">
-                      {item.rpcFeatures.map((feat) => (
-                        <span
-                          key={feat}
-                          className="border border-[#292d22] bg-black px-2 py-0.5 font-mono text-[11px] text-[#f4f4ef]"
-                        >
-                          {feat}
-                        </span>
-                      ))}
+                {item.useCase && (
+                  <div className="flex items-start gap-2.5">
+                    <Workflow size={14} className="mt-0.5 shrink-0 text-[#d8ff00]" />
+                    <div>
+                      <span className="font-mono-tech text-[10px] uppercase tracking-[0.12em] text-[#7a826f]">
+                        Use Case:{' '}
+                      </span>
+                      <span className="text-[#adb2a4]">{item.useCase}</span>
                     </div>
                   </div>
-                </div>
+                )}
 
-                <div className="flex items-start gap-2.5">
-                  <PackageCheck size={14} className="mt-0.5 shrink-0 text-[#d8ff00]" />
-                  <div>
-                    <span className="font-mono-tech text-[10px] uppercase tracking-[0.12em] text-[#7a826f]">
-                      Deliverables:{' '}
-                    </span>
-                    <span className="text-[#adb2a4]">{item.deliverable}</span>
+                {item.stack && item.stack.length > 0 && (
+                  <div className="flex items-start gap-2.5">
+                    <Cpu size={14} className="mt-0.5 shrink-0 text-[#d8ff00]" />
+                    <div className="space-y-1.5">
+                      <div className="font-mono-tech text-[10px] uppercase tracking-[0.12em] text-[#7a826f]">
+                        Recommended Stack
+                      </div>
+                      <div className="flex flex-wrap gap-1.5">
+                        {item.stack.map((tech) => (
+                          <span
+                            key={tech}
+                            className="border border-[#292d22] bg-black px-2 py-0.5 font-mono text-[11px] text-[#f4f4ef]"
+                          >
+                            {tech}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
                   </div>
-                </div>
+                )}
 
-                <div className="flex items-start gap-2.5">
-                  <Award size={14} className="mt-0.5 shrink-0 text-[#d8ff00]" />
-                  <div>
-                    <span className="font-mono-tech text-[10px] uppercase tracking-[0.12em] text-[#7a826f]">
-                      Judging Criteria:{' '}
-                    </span>
-                    <span className="text-[#adb2a4]">{item.judgingCriteria}</span>
+                {item.targetUsers && (
+                  <div className="flex items-start gap-2.5">
+                    <Users size={14} className="mt-0.5 shrink-0 text-[#d8ff00]" />
+                    <div>
+                      <span className="font-mono-tech text-[10px] uppercase tracking-[0.12em] text-[#7a826f]">
+                        Target Users:{' '}
+                      </span>
+                      <span className="text-[#f4f4ef] capitalize">{item.targetUsers}</span>
+                    </div>
                   </div>
-                </div>
+                )}
+
+                {item.rpcFeatures && item.rpcFeatures.length > 0 && (
+                  <div className="flex items-start gap-2.5">
+                    <Cpu size={14} className="mt-0.5 shrink-0 text-[#d8ff00]" />
+                    <div className="space-y-1.5">
+                      <div className="font-mono-tech text-[10px] uppercase tracking-[0.12em] text-[#7a826f]">
+                        RPC Features
+                      </div>
+                      <div className="flex flex-wrap gap-1.5">
+                        {item.rpcFeatures.map((feat) => (
+                          <span
+                            key={feat}
+                            className="border border-[#292d22] bg-black px-2 py-0.5 font-mono text-[11px] text-[#f4f4ef]"
+                          >
+                            {feat}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {item.deliverable && (
+                  <div className="flex items-start gap-2.5">
+                    <PackageCheck size={14} className="mt-0.5 shrink-0 text-[#d8ff00]" />
+                    <div>
+                      <span className="font-mono-tech text-[10px] uppercase tracking-[0.12em] text-[#7a826f]">
+                        Deliverables:{' '}
+                      </span>
+                      <span className="text-[#adb2a4]">{item.deliverable}</span>
+                    </div>
+                  </div>
+                )}
+
+                {item.judgingCriteria && (
+                  <div className="flex items-start gap-2.5">
+                    <Award size={14} className="mt-0.5 shrink-0 text-[#d8ff00]" />
+                    <div>
+                      <span className="font-mono-tech text-[10px] uppercase tracking-[0.12em] text-[#7a826f]">
+                        Judging Criteria:{' '}
+                      </span>
+                      <span className="text-[#adb2a4]">{item.judgingCriteria}</span>
+                    </div>
+                  </div>
+                )}
               </div>
             </article>
           ))}
@@ -318,7 +387,7 @@ export function ProblemStatementsDirectory({
       )}
 
       {/* Pagination */}
-      {!showAll && totalPages > 1 && (
+      {totalPages > 1 && (
         <div className="flex flex-wrap items-center justify-between gap-4 border border-[#292d22] bg-[#080a05] px-5 py-4">
           <div className="flex items-center gap-2 font-mono-tech text-[11px] uppercase tracking-[0.12em] text-[#adb2a4]">
             <Layers size={14} className="text-[#d8ff00]" />

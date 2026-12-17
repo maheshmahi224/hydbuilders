@@ -281,7 +281,7 @@ export function Header() {
 
             <Link
               href="/community/join"
-              className="hidden items-center gap-2 rounded-full bg-[#d4ff00] px-4 py-2 text-xs font-semibold text-black transition-colors hover:bg-white sm:inline-flex"
+              className="hidden items-center gap-2 rounded-full bg-[#d8ff00] px-4 py-2 text-xs font-semibold !text-black transition-colors hover:bg-[#eeff88] hover:!text-black sm:inline-flex"
             >
               Join HydBuilders
               <ArrowUpRight size={14} />
@@ -369,7 +369,7 @@ export function Header() {
               <Link
                 href="/community/join"
                 onClick={() => setMobileOpen(false)}
-                className="inline-flex w-full items-center justify-between rounded-full bg-[#d4ff00] px-5 py-3.5 text-xs font-semibold text-black"
+                className="inline-flex w-full items-center justify-between rounded-full bg-[#d8ff00] px-5 py-3.5 text-xs font-semibold !text-black hover:bg-[#eeff88]"
               >
                 Join HydBuilders
                 <ArrowUpRight size={15} />

@@ -7,16 +7,16 @@ import { ProblemStatementsDirectory } from '@/components/resources/problem-state
 export const dynamic = 'force-static';
 
 export const metadata: Metadata = {
-  title: '999 Web3 & RPC Problem Statements',
+  title: 'Problem Statements Bank — AI, Web3 & More',
   description:
-    'Static directory of 999 Web3 and RPC hackathon problem statements across Starter, Intermediate, and Moderate-Hard packs on 12 chains.',
+    'Static directory of 5,999 hackathon problem statements across AI (15 tracks) and Web3/RPC (12 chains) with full details, stacks, deliverables, and judging criteria.',
 };
 
 export default function ProblemStatementsPage() {
   const items = getAllProblemStatements();
-  const starterCount = items.filter((i) => i.pack === 'Starter').length;
-  const intermediateCount = items.filter((i) => i.pack === 'Intermediate').length;
-  const hardCount = items.filter((i) => i.pack === 'Moderate-Hard').length;
+  const aiCount = items.filter((i) => i.domain === 'AI').length;
+  const web3Count = items.filter((i) => i.domain === 'Web3').length;
+  const trackCount = new Set(items.map((i) => i.track)).size;
 
   return (
     <main className="bg-black text-[#f4f4ef]">
@@ -35,12 +35,12 @@ export default function ProblemStatementsPage() {
             KNOWLEDGE CENTRE // PROBLEM STATEMENTS
           </div>
           <h1 className="font-display mt-4 max-w-4xl text-[clamp(34px,4.5vw,60px)] font-medium leading-[1.06] tracking-[-0.04em] text-[#f4f4ef]">
-            999 Web3 &amp; RPC Problem Statements
+            AI, Web3 &amp; Multi-Domain Problem Statements
           </h1>
           <p className="mt-4 max-w-2xl text-base leading-[1.8] text-[#adb2a4]">
-            Browse all {items.length} structured build prompts across 12 chains.
-            Every card includes the full problem statement, target users, required
-            RPC features, expected deliverables, and judging criteria.
+            Choose a domain below to browse {items.length.toLocaleString()} structured
+            build prompts across AI, Robotics/IoT, Healthcare, Fintech, Cybersecurity,
+            Climate/Agri, Civic India, and Web3/RPC.
           </p>
 
           <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -49,31 +49,31 @@ export default function ProblemStatementsPage() {
                 Total Prompts
               </div>
               <div className="font-display mt-1 text-2xl font-medium text-[#d8ff00]">
-                {items.length}
+                {items.length.toLocaleString()}
               </div>
             </div>
             <div className="border border-[#292d22] bg-black p-4">
               <div className="font-mono-tech text-[10px] uppercase tracking-[0.14em] text-[#7a826f]">
-                Starter
+                AI &amp; Applied
               </div>
               <div className="font-display mt-1 text-2xl font-medium text-[#f4f4ef]">
-                {starterCount}
+                {aiCount.toLocaleString()}
               </div>
             </div>
             <div className="border border-[#292d22] bg-black p-4">
               <div className="font-mono-tech text-[10px] uppercase tracking-[0.14em] text-[#7a826f]">
-                Intermediate
+                Web3 &amp; RPC
               </div>
               <div className="font-display mt-1 text-2xl font-medium text-[#f4f4ef]">
-                {intermediateCount}
+                {web3Count.toLocaleString()}
               </div>
             </div>
             <div className="border border-[#292d22] bg-black p-4">
               <div className="font-mono-tech text-[10px] uppercase tracking-[0.14em] text-[#7a826f]">
-                Moderate-Hard
+                Tracks &amp; Chains
               </div>
               <div className="font-display mt-1 text-2xl font-medium text-[#f4f4ef]">
-                {hardCount}
+                {trackCount}
               </div>
             </div>
           </div>

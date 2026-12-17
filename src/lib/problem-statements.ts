@@ -1,18 +1,22 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
+export type ProblemDomain = 'AI' | 'Web3';
 export type ProblemPack = 'Starter' | 'Intermediate' | 'Moderate-Hard' | string;
 
 export type ProblemStatement = {
   id: number;
+  domain: ProblemDomain;
   pack: ProblemPack;
+  track: string;
   title: string;
   problemStatement: string;
-  chain: string;
-  targetUsers: string;
-  rpcFeatures: string[];
-  deliverable: string;
-  judgingCriteria: string;
+  targetUsers?: string;
+  useCase?: string;
+  stack?: string[];
+  rpcFeatures?: string[];
+  deliverable?: string;
+  judgingCriteria?: string;
 };
 
 function parseCsvRows(raw: string): string[][] {
@@ -66,8 +70,9 @@ function parseCsvRows(raw: string): string[][] {
   return rows;
 }
 
-export function getAllProblemStatements(): ProblemStatement[] {
+export function getWeb3ProblemStatements(): ProblemStatement[] {
   const filePath = path.join(process.cwd(), 'src', 'data', 'problem-statements.csv');
+  if (!fs.existsSync(filePath)) return [];
   const raw = fs.readFileSync(filePath, 'utf-8');
   const rows = parseCsvRows(raw);
   if (rows.length <= 1) return [];
@@ -77,10 +82,11 @@ export function getAllProblemStatements(): ProblemStatement[] {
     .filter((cols) => cols.length >= 9 && cols[0].trim() !== '')
     .map((cols) => ({
       id: Number(cols[0]),
+      domain: 'Web3' as const,
       pack: cols[1].trim(),
+      track: cols[4].trim(),
       title: cols[2].trim(),
       problemStatement: cols[3].trim(),
-      chain: cols[4].trim(),
       targetUsers: cols[5].trim(),
       rpcFeatures: cols[6]
         .split(';')
@@ -89,4 +95,69 @@ export function getAllProblemStatements(): ProblemStatement[] {
       deliverable: cols[7].trim(),
       judgingCriteria: cols[8].trim(),
     }));
+}
+
+export function getAiProblemStatements(): ProblemStatement[] {
+  const filePath = path.join(
+    process.cwd(),
+    'src',
+    'components',
+    'resources',
+    'files',
+    'ai-hackathon-problem-statements-5000.md',
+  );
+  if (!fs.existsSync(filePath)) return [];
+
+  const raw = fs.readFileSync(filePath, 'utf-8');
+  const blocks = raw.split(/\r?\n(?=## \d+\.\s+\[)/);
+  const items: ProblemStatement[] = [];
+  const headerRe = /^## (\d+)\.\s*\[([^|\]]+)\s*\|\s*([^\]]+)\]\s*(.+)$/;
+
+  for (const block of blocks) {
+    const lines = block.trim().split(/\r?\n/);
+    if (lines.length === 0) continue;
+    const match = lines[0].match(headerRe);
+    if (!match) continue;
+
+    const id = Number(match[1]);
+    const track = match[2].trim();
+    const pack = match[3].trim();
+    const title = match[4].trim();
+
+    let useCase = '';
+    let stackRaw = '';
+    const descLines: string[] = [];
+
+    for (let i = 1; i < lines.length; i++) {
+      const line = lines[i].trim();
+      if (!line) continue;
+      if (line.startsWith('- Use case:')) {
+        useCase = line.replace('- Use case:', '').trim();
+      } else if (line.startsWith('- Stack:')) {
+        stackRaw = line.replace('- Stack:', '').trim();
+      } else {
+        descLines.push(line);
+      }
+    }
+
+    items.push({
+      id,
+      domain: 'AI',
+      pack,
+      track,
+      title,
+      problemStatement: descLines.join(' '),
+      useCase,
+      stack: stackRaw
+        .split('+')
+        .map((s) => s.trim())
+        .filter(Boolean),
+    });
+  }
+
+  return items;
+}
+
+export function getAllProblemStatements(): ProblemStatement[] {
+  return [...getAiProblemStatements(), ...getWeb3ProblemStatements()];
 }
