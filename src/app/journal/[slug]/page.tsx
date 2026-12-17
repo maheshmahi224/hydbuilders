@@ -5,6 +5,7 @@ import { JOURNAL_ARTICLES } from '@/data/journal';
 import { ThreeColumnEditorialLayout } from '@/components/editorial/three-column-layout';
 import { InteractivePipelineDiagram } from '@/components/editorial/tech-diagrams';
 import { JournalBrowser } from '@/components/journal/journal-browser';
+import { canonicalUrl } from '@/lib/seo';
 
 const CATEGORY_SLUGS = [
   'engineering',
@@ -40,6 +41,17 @@ export async function generateMetadata({
   return {
     title: article ? `${article.title} — Journal` : 'Article',
     description: article?.summary,
+    alternates: {
+      canonical: canonicalUrl(`/journal/${slug}`),
+    },
+    openGraph: article
+      ? {
+          type: 'article',
+          title: article.title,
+          description: article.summary,
+          url: canonicalUrl(`/journal/${slug}`),
+        }
+      : undefined,
   };
 }
 
@@ -95,8 +107,29 @@ export default async function JournalSlugPage({
     .filter((a): a is NonNullable<typeof a> => Boolean(a))
     .map((a) => ({ label: a.title, href: `/journal/${a.slug}` }));
 
+  const articleJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: article.title,
+    description: article.summary,
+    author: {
+      '@type': 'Organization',
+      name: 'HydBuilders Editorial',
+    },
+    publisher: {
+      '@type': 'Organization',
+      name: 'HydBuilders',
+    },
+    mainEntityOfPage: canonicalUrl(`/journal/${article.slug}`),
+  };
+
   return (
-    <ThreeColumnEditorialLayout
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd) }}
+      />
+      <ThreeColumnEditorialLayout
       eyebrow={`HYDBUILDERS JOURNAL / ${article.categoryLabel}`}
       title={article.title}
       subtitle={article.summary}
@@ -202,6 +235,7 @@ export default async function JournalSlugPage({
           </Link>
         )}
       </div>
-    </ThreeColumnEditorialLayout>
+      </ThreeColumnEditorialLayout>
+    </>
   );
 }

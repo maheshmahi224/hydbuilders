@@ -1,8 +1,12 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
-import { getAllProblemStatements } from '@/lib/problem-statements';
+import {
+  getAllProblemStatements,
+  getProblemStatementTrackIndex,
+} from '@/lib/problem-statements';
 import { ProblemStatementsDirectory } from '@/components/resources/problem-statements-directory';
+import { canonicalUrl } from '@/lib/seo';
 
 export const dynamic = 'force-static';
 
@@ -10,16 +14,34 @@ export const metadata: Metadata = {
   title: '15,999 Problem Statements — AI, Web3 & 25+ Domains',
   description:
     'Static directory of 15,999 hackathon problem statements across 25 domains, AI tracks, and Web3/RPC chains with full details, GitHub repos, stacks, and judging criteria.',
+  alternates: {
+    canonical: canonicalUrl('/resources/problem-statements'),
+  },
 };
 
 export default function ProblemStatementsPage() {
   const items = getAllProblemStatements();
+  const tracks = getProblemStatementTrackIndex();
   const multiCount = items.filter((i) => i.domain === 'Multi-Domain').length;
   const aiCount = items.filter((i) => i.domain === 'AI').length;
   const web3Count = items.filter((i) => i.domain === 'Web3').length;
 
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: 'HydBuilders Problem Statements Bank',
+    description:
+      '15,999 static hackathon problem statements across 25 domains, AI tracks, and Web3/RPC chains.',
+    url: canonicalUrl('/resources/problem-statements'),
+    numberOfItems: items.length,
+  };
+
   return (
     <main className="bg-black text-[#f4f4ef]">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
       <section className="border-b border-[#292d22] bg-[#080a05] py-14 lg:py-20">
         <div className="mx-auto max-w-[1440px] px-[5%]">
           <Link
@@ -83,6 +105,23 @@ export default function ProblemStatementsPage() {
 
       <section className="py-12 lg:py-16">
         <div className="mx-auto max-w-[1440px] px-[5%]">
+          <div className="mb-8 border border-[#292d22] bg-[#080a05] p-5">
+            <div className="font-mono-tech text-[10px] uppercase tracking-[0.14em] text-[#7a826f]">
+              Dedicated Domain &amp; Chain Pages ({tracks.length})
+            </div>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {tracks.map((t) => (
+                <Link
+                  key={t.slug}
+                  href={`/resources/problem-statements/${t.slug}`}
+                  className="border border-[#292d22] bg-black px-3 py-1.5 font-mono text-[11px] text-[#adb2a4] transition-colors hover:border-[#d8ff00] hover:text-[#d8ff00]"
+                >
+                  {t.track} ({t.count})
+                </Link>
+              ))}
+            </div>
+          </div>
+
           <ProblemStatementsDirectory items={items} />
         </div>
       </section>

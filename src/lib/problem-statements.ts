@@ -225,3 +225,46 @@ export function getAllProblemStatements(): ProblemStatement[] {
     ...getWeb3ProblemStatements(),
   ];
 }
+
+export function slugifyTrack(track: string): string {
+  return track
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
+export type ProblemTrackSummary = {
+  slug: string;
+  track: string;
+  count: number;
+  domains: ProblemDomain[];
+};
+
+export function getProblemStatementTrackIndex(): ProblemTrackSummary[] {
+  const all = getAllProblemStatements();
+  const map = new Map<string, { track: string; count: number; domains: Set<ProblemDomain> }>();
+
+  for (const item of all) {
+    const slug = slugifyTrack(item.track);
+    const existing = map.get(slug);
+    if (existing) {
+      existing.count += 1;
+      existing.domains.add(item.domain);
+    } else {
+      map.set(slug, {
+        track: item.track,
+        count: 1,
+        domains: new Set([item.domain]),
+      });
+    }
+  }
+
+  return Array.from(map.entries())
+    .map(([slug, data]) => ({
+      slug,
+      track: data.track,
+      count: data.count,
+      domains: Array.from(data.domains),
+    }))
+    .sort((a, b) => a.track.localeCompare(b.track));
+}
